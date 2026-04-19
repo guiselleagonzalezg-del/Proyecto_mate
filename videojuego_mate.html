@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Resuelve las Ecuaciones!</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .game-container {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .equation {
+            font-size: 2.5em;
+            margin: 30px 0;
+            font-weight: bold;
+        }
+        input {
+            font-size: 1.5em;
+            padding: 15px;
+            width: 100px;
+            border: none;
+            border-radius: 10px;
+            text-align: center;
+            margin: 10px;
+        }
+        button {
+            font-size: 1.2em;
+            padding: 15px 30px;
+            margin: 10px;
+            border: none;
+            border-radius: 10px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .score {
+            font-size: 1.5em;
+            margin: 20px 0;
+        }
+        .feedback {
+            font-size: 1.8em;
+            margin: 20px 0;
+            min-height: 50px;
+        }
+        .correct { color: #4CAF50; }
+        .wrong { color: #f44336; }
+        .timer {
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>¡Resuelve las Ecuaciones!</h1>
+        <div class="score">Puntuación: <span id="score">0</span></div>
+        <div class="timer">Tiempo: <span id="timer">120</span>s</div>
+        
+        <div class="equation" id="equation"></div>
+        <input type="number" id="answer" placeholder="X = ?" autocomplete="off">
+        <br>
+        <button id="checkBtn" onclick="checkAnswer()">Verificar</button>
+        
+        
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script>
+        let score = 0;
+        let timeLeft = 120;
+        let gameActive = true;
+        let currentAnswer = 0;
+        let timerInterval;
+        const checkBtn = document.getElementById('checkBtn');
+
+        function generateEquation() {
+            const a = Math.floor(Math.random() * 8) + 1;
+            const b = Math.floor(Math.random() * 15) + 1;
+            const c = a * (Math.floor(Math.random() * 10) + 1) + b;
+            
+            currentAnswer = (c - b) / a;
+            document.getElementById('equation').innerHTML = `${a}x + ${b} = ${c}`;
+        }
+
+        function checkAnswer() {
+            if (!gameActive) return;
+            
+            const userAnswer = parseFloat(document.getElementById('answer').value);
+            const feedback = document.getElementById('feedback');
+            
+            if (Math.abs(userAnswer - currentAnswer) < 0.1) {
+                score += 10;
+                document.getElementById('score').textContent = score;
+                feedback.innerHTML = '¡Correcto!';
+                feedback.className = 'feedback correct';
+                
+                setTimeout(() => {
+                    generateEquation();
+                    feedback.innerHTML = '';
+                    feedback.className = 'feedback';
+                    document.getElementById('answer').value = '';
+                    document.getElementById('answer').focus();
+                }, 800);
+                
+            } else {
+                feedback.innerHTML = `Incorrecto. Intenta: x = ${currentAnswer.toFixed(0)}`;
+                feedback.className = 'feedback wrong';
+                checkBtn.disabled = false; 
+            }
+            
+            document.getElementById('answer').value = '';
+            document.getElementById('answer').focus();
+        }
+
+        function newEquation() {
+            generateEquation();
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('answer').value = '';
+            checkBtn.disabled = false;
+            document.getElementById('answer').focus();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    gameActive = false;
+                    document.getElementById('feedback').innerHTML = 
+                        `¡Tiempo terminado!<br>Puntuación final: ${score}`;
+                    document.getElementById('feedback').className = 'feedback wrong';
+                    checkBtn.disabled = true;
+                }
+            }, 1000);
+        }
+
+
+        document.getElementById('answer').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+
+        generateEquation();
+        startTimer();
+        document.getElementById('answer').focus();
+    </script>
+</body>
+</html>
